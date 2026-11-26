@@ -214,12 +214,12 @@ repository_id = 1426849559
 kind = "driver"
 function = "UEFI GOP framebuffer and MobileFramebuffer integration"
 scope = "display"
-# Keep the pin the gta4l legacy display path was qualified on.  Upstream main
-# grew the driver by ~770 lines for macOS and its current source crashes the
-# available clang-24 in ParseAST on this board file; re-qualifying that update
-# is separate work.
+# Keep the gta4l legacy display pin that carries the S5z20 exact rejection
+# capture. Upstream main grew the driver by ~770 lines for macOS and its
+# current source crashes the available clang-24 in ParseAST on this board
+# file; re-qualifying that update is separate work.
 repository = "https://github.com/UniXNU/GopFramebuffer.git"
-revision = "cf3b42979a9c44219e7bb149543e6fc3388b58ed"
+revision = "f035c47fdbe447eea0dbfdb0554a7614889519cf"
 path = "drivers/GopFramebuffer"
 hardware = ["UEFI GOP framebuffer"]
 os_abi = ["ipados-17.7.11-21H461", "ipados-27.0.1-24A446"]
