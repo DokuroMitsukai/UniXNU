@@ -154,7 +154,7 @@ int main(void) {
   return 0;
 }
 '''
-with tempfile.TemporaryDirectory(prefix="menu-input-", dir="/tmp/opencode") as directory:
+with tempfile.TemporaryDirectory(prefix="menu-input-") as directory:
     harness = Path(directory) / "test.c"
     executable = Path(directory) / "test"
     harness.write_text(header + source + tests)
