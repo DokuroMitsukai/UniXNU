@@ -211,15 +211,14 @@ legacy_name = "NativeGeniSpi"
 
 [[component]]
 id = "GopFramebuffer"
-repository_id = 1426849559
 kind = "driver"
 function = "UEFI GOP framebuffer and MobileFramebuffer integration"
 scope = "display"
-# Keep the gta4l legacy display pin that carries the S5z20 exact rejection
-# capture. Upstream main grew the driver by ~770 lines for macOS and its
-# current source crashes the available clang-24 in ParseAST on this board
-# file; re-qualifying that update is separate work.
-repository = "https://github.com/UniXNU/GopFramebuffer.git"
+# Build the gta4lunix copy: it keeps the gta4l legacy display pin that carries
+# the S5z20 exact rejection capture. Upstream main grew the driver by ~770
+# lines for macOS and its current source crashes the available clang-24 in
+# ParseAST on this board file; re-qualifying that update is separate work.
+repository = "https://github.com/gta4lunix/GopFramebuffer.git"
 revision = "f035c47fdbe447eea0dbfdb0554a7614889519cf"
 path = "drivers/GopFramebuffer"
 hardware = ["UEFI GOP framebuffer"]

@@ -29,7 +29,8 @@
 	url = https://github.com/UniXNU/AdrenoMetal.git
 [submodule "drivers/GopFramebuffer"]
 	path = drivers/GopFramebuffer
-	url = https://github.com/UniXNU/GopFramebuffer.git
+	# The gta4l display capture lives in the gta4lunix copy; keep this submodule pinned there.
+	url = https://github.com/gta4lunix/GopFramebuffer.git
 [submodule "drivers/RamBlock"]
 	path = drivers/RamBlock
 	url = https://github.com/UniXNU/RamBlock.git
