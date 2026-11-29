@@ -283,7 +283,8 @@ def build(ctx, kernel=None):
             if spec.get('entry_probe_reset_before'):
                 # At the call site, without making the call (and without the delay).
                 probe.append('--reset-before')
-        run(['python3', ctx.tree / 'scripts/patch-xnu-entry-probe.py', payloads / 'kernel.macho', *screen, *stage2, *probe],
+        script = ctx.tree / spec.get('entry_probe_script', 'scripts/patch-xnu-entry-probe.py')
+        run(['python3', script, payloads / 'kernel.macho', *screen, *stage2, *probe],
             cwd=ctx.tree, env=dict(os.environ, UNIXNU_UEFI=str(ctx.uefi or '')), log_file=ctx.logs / 'payload-patch.log')
         # The probes rewrite instructions inside __text, which the source corecrypto POST hashes.
         if b'_source_corecrypto14_bootstrap\0' in Path(kernel).read_bytes():
