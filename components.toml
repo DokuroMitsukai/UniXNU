@@ -5,11 +5,12 @@ id = "ArmCpu"
 kind = "driver"
 function = "ARM generic interrupt controller and timer"
 scope = "arm64"
-# Build the fork, which carries the GICv2 work.  The fork pin predates the
-# upstream sleep/resume series, so the catalog lists only the sources this pin
-# has; upstream's ArmCpuSleep.h is not part of it.
-repository = "https://github.com/DokuroMitsukai/ArmCpu.git"
-revision = "c9c4bd87cabc1fe6736e171cd2540313ac4b7883"
+# Build the gta4lunix copy, which carries the GICv2 work and the gta4l timer
+# PPI, SPI-IPI base and clock-sampling arguments. It predates the upstream
+# sleep/resume series, so the catalog lists only the sources this pin has;
+# upstream's ArmCpuSleep.h is not part of it.
+repository = "https://github.com/gta4lunix/ArmCpu.git"
+revision = "7912f68ec838d437a4e83021b96f7a3859f0ce01"
 path = "drivers/ArmCpu"
 hardware = ["ARM GICv2", "ARM GICv3", "ARM generic timer"]
 os_abi = ["ipados-17.7.11-21H461"]
@@ -28,7 +29,7 @@ kind = "driver"
 function = "Device-tree platform expert"
 scope = "arm64"
 repository = "https://github.com/UniXNU/ArmDTPlatform.git"
-revision = "417ff95d6a6e8607ddea9309ec45c3bfd4a67c60"
+revision = "e8bd8d5de395c6cbc00d762c1bef57dbd15a448d"
 path = "drivers/ArmDTPlatform"
 hardware = ["ARM64"]
 os_abi = ["ipados-17.7.11-21H461"]
@@ -66,7 +67,7 @@ kind = "driver"
 function = "UEFI XNU loader"
 scope = "firmware"
 # The fork inflates a UEFI-compressed kernel from the payload and marks the GOP base.
-repository = "https://github.com/DokuroMitsukai/DarwinBoot.git"
+repository = "https://github.com/gta4lunix/DarwinBoot.git"
 revision = "3f2f304784f8fbfbf2ebfdc8eba3af3577d92967"
 path = "drivers/DarwinBoot"
 hardware = ["ARM64 UEFI"]
@@ -241,7 +242,7 @@ kind = "driver"
 function = "Software AES-CBC through IOAESAccelerator"
 scope = "os"
 repository = "https://github.com/UniXNU/SoftwareAES.git"
-revision = "4a45326da5c2cd6fe6813d79ee43db20805628af"
+revision = "da07dd5c7d62bbe960f5bd4fe7789574d3a49d8c"
 path = "drivers/SoftwareAES"
 hardware = ["XNU AES routines"]
 os_abi = ["ipados-17.7.11-21H461"]

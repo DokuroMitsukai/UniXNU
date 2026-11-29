@@ -1,7 +1,7 @@
 [submodule "drivers/ArmCpu"]
 	path = drivers/ArmCpu
-	# GICv2 support lives in the fork; keep this submodule pinned there.
-	url = https://github.com/DokuroMitsukai/ArmCpu.git
+	# GICv2 and gta4l support live in the gta4lunix copy; keep this submodule pinned there.
+	url = https://github.com/gta4lunix/ArmCpu.git
 [submodule "drivers/ArmDTPlatform"]
 	path = drivers/ArmDTPlatform
 	url = https://github.com/UniXNU/ArmDTPlatform.git
@@ -11,7 +11,7 @@
 [submodule "drivers/DarwinBoot"]
 	path = drivers/DarwinBoot
 	# Kernel inflation for boards whose BOOT partition cannot hold the kernel; pin the fork.
-	url = https://github.com/DokuroMitsukai/DarwinBoot.git
+	url = https://github.com/gta4lunix/DarwinBoot.git
 [submodule "drivers/SoftwareAES"]
 	path = drivers/SoftwareAES
 	url = https://github.com/UniXNU/SoftwareAES.git
