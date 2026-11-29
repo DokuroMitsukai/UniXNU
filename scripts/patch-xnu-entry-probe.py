@@ -49,29 +49,40 @@ CAVE_SIZE = 0x60
 CAVES = {1: 0xFFFFFFF00B9D0500, 2: 0xFFFFFFF00B9D0560, 3: 0xFFFFFFF00B9D05C0, 4: 0xFFFFFFF00B9D0620}
 TIMEBASE = 19200000
 
+# 24x24 px status square in the bottom-right corner (12px gap, 24px edge margin):
+# slot 0 (DarwinBoot green) at x=width-120, slot 1 (blue) at x=width-84, slot 2 (magenta) at x=width-48, y=height-48.
+# Fits in 22 insns (stage 1 = 92 B, stage 2 = 96 B == CAVE_SIZE) and clobbers only x1-x4, w6.
 PAINT = """
   ldr x1, [{args}, #0x28]
-  bic x1, x1, #3
+  cbz x1, 2f
   ldr x2, [{args}, #0x38]
-  ldr x3, [{args}, #0x48]
-  mul x2, x2, x3
-  lsr x2, x2, #4
-  bic x2, x2, #7
-  mov x4, #{band}
-  mul x5, x2, x4
-  add x1, x1, x5
+  ldr x3, [{args}, #0x40]
+  ldr x4, [{args}, #0x48]
+  subs x3, x3, #{xoff}
+  b.lo 2f
+  subs x4, x4, #48
+  b.lo 2f
+  madd x1, x4, x2, x1
+  add x1, x1, x3, lsl #2
   movz w6, #{lo}
   movk w6, #{hi}, lsl #16
+  mov x4, #24
 1:
-  stp w6, w6, [x1], #8
-  subs x2, x2, #8
-  b.hi 1b
+  mov x3, #96
+3:
+  subs x3, x3, #4
+  str w6, [x1, x3]
+  b.ne 3b
+  add x1, x1, x2
+  subs x4, x4, #1
+  b.ne 1b
   dsb sy
+2:
 """
 
 SOURCES = {
-    1: ".text\n.global _start\n_start:\n" + PAINT.format(args='x0', band=1, lo='0x00FF', hi='0xFF00') + "  b target\n",
-    2: ".text\n.global _start\n_start:\n" + PAINT.format(args='x20', band=2, lo='0x00FF', hi='0xFFFF')
+    1: ".text\n.global _start\n_start:\n" + PAINT.format(args='x0', xoff=84, lo='0x00FF', hi='0xFF00') + "  b target\n",
+    2: ".text\n.global _start\n_start:\n" + PAINT.format(args='x20', xoff=48, lo='0x00FF', hi='0xFFFF')
        + "  msr SCTLR_EL1, x0\n  b target\n",
     3: """.text
 .global _start
@@ -366,7 +377,6 @@ def main():
     parser.add_argument('--reset-before', action='store_true', help='reset at the call site before invoking SYMBOL (requires --reset-after)')
     parser.add_argument('--panic-screen', action='store_true', help='draw panic() messages on the screen')
     parser.add_argument('--no-reset', action='store_true', help='no reset probe at all')
-    parser.add_argument('--no-stage2', action='store_true', help='do not paint the magenta bar; leaves its cave for the panic screen')
     parser.add_argument('--watchdog-wait', action='store_true', help='wait at kernel entry for the firmware watchdog, with a timed PSCI fallback')
     parser.add_argument('--occurrence', type=int, default=1, help='which call to SYMBOL (1 = first)')
     parser.add_argument('--in', dest='function', default='_arm_init', help='function that makes the call (default _arm_init)')
@@ -430,9 +440,8 @@ _start:
             raise SystemExit(f'Padding at {va:#x} is not empty')
 
     # (site, cave stage, symbols the cave is linked with)
-    sites = [(ENTRY_VA, 1, {'target': START_FIRST_CPU})]
-    if not args.no_stage2:
-        sites.append((MMU_ENABLE_VA, 2, {'target': MMU_ENABLE_VA + 4}))
+    sites = [(ENTRY_VA, 1, {'target': START_FIRST_CPU}),
+             (MMU_ENABLE_VA, 2, {'target': MMU_ENABLE_VA + 4})]
     if args.no_reset:
         description = 'no reset probe'
     elif args.reset_after:
@@ -473,8 +482,7 @@ _start:
         struct.pack_into('<I', data, file_offset(common), branch(common, common_entry))
         description += f', panic screen ({len(code):#x} bytes at {entry:#x}; common funnel at {common:#x})'
     args.kernel.write_bytes(data)
-    bars = 'stage 1 blue bar' + (', stage 2 magenta bar' if not args.no_stage2 else ', no stage 2 magenta bar')
-    print(f'patched {args.kernel.name}: {bars}, {description}')
+    print(f'patched {args.kernel.name}: stage 1 blue bar, stage 2 magenta bar, {description}')
 
 if __name__ == '__main__':
     main()

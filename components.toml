@@ -5,19 +5,15 @@ id = "ArmCpu"
 kind = "driver"
 function = "ARM generic interrupt controller and timer"
 scope = "arm64"
-# Build the gta4lunix copy, which carries the GICv2 work and the gta4l timer
-# PPI, SPI-IPI base and clock-sampling arguments. It predates the upstream
-# sleep/resume series, so the catalog lists only the sources this pin has;
-# upstream's ArmCpuSleep.h is not part of it.
 repository = "https://github.com/gta4lunix/ArmCpu.git"
 revision = "7912f68ec838d437a4e83021b96f7a3859f0ce01"
 path = "drivers/ArmCpu"
-hardware = ["ARM GICv2", "ARM GICv3", "ARM generic timer"]
+hardware = ["ARM GICv3", "ARM generic timer"]
 os_abi = ["ipados-17.7.11-21H461"]
 board_dependencies = []
 verified_devices = []
 dependencies = []
-source_files = ["ArmCpu.cpp"]
+source_files = ["ArmCpu.cpp", "ArmCpuSleep.h"]
 runtime_identifiers = ["ArmCpu.cpp", "org.blu-sharky.ArmCpu", "ArmCpu"]
 build_stage = "kernel"
 build = ["build-arm-driver.py", "ArmCpu"]
@@ -66,7 +62,6 @@ id = "DarwinBoot"
 kind = "driver"
 function = "UEFI XNU loader"
 scope = "firmware"
-# The fork inflates a UEFI-compressed kernel from the payload and marks the GOP base.
 repository = "https://github.com/gta4lunix/DarwinBoot.git"
 revision = "3f2f304784f8fbfbf2ebfdc8eba3af3577d92967"
 path = "drivers/DarwinBoot"
@@ -131,7 +126,7 @@ kind = "driver"
 function = "SM8550 UFS transport and sheng persistent storage"
 scope = "board"
 repository = "https://github.com/UniXNU/ShengUfs.git"
-revision = "2b6638be3e5630969e316dd1755065542fcee505"
+revision = "02a67a796f0ce193e48ad7a6de286db0ac256793"
 path = "drivers/ShengUfs"
 hardware = ["SM8550 UFS controller"]
 os_abi = ["ipados-17.7.11-21H461", "macos-27.3-26C5035r"]
@@ -174,7 +169,7 @@ kind = "driver"
 function = "NT36532 touch protocol and sheng sensor configuration"
 scope = "board"
 repository = "https://github.com/UniXNU/ShengNovatekTouch.git"
-revision = "3b44b1b7603eaadae942ea44ddc51bdcc48ad060"
+revision = "988239b0b146cad7399892b9e9916895b95448af"
 path = "drivers/ShengNovatekTouch"
 hardware = ["Novatek NT36532/NT36532E"]
 os_abi = ["ipados-17.7.11-21H461"]
@@ -211,13 +206,10 @@ legacy_name = "NativeGeniSpi"
 
 [[component]]
 id = "GopFramebuffer"
+repository_id = 1426849559
 kind = "driver"
 function = "UEFI GOP framebuffer and MobileFramebuffer integration"
 scope = "display"
-# Build the gta4lunix copy: it keeps the gta4l legacy display pin that carries
-# the S5z20 exact rejection capture. Upstream main grew the driver by ~770
-# lines for macOS and its current source crashes the available clang-24 in
-# ParseAST on this board file; re-qualifying that update is separate work.
 repository = "https://github.com/gta4lunix/GopFramebuffer.git"
 revision = "f035c47fdbe447eea0dbfdb0554a7614889519cf"
 path = "drivers/GopFramebuffer"
@@ -266,7 +258,7 @@ repository = "https://github.com/UniXNU/AppleKeyStoreState.git"
 revision = "6ff4f11d8fdf853351f8d98e1bbe1373fb8da2e6"
 path = "drivers/AppleKeyStoreState"
 hardware = ["AppleKeyStore ABI"]
-os_abi = ["ipados-17.7.11-21H461", "ipados-27.0.1-24A446"]
+os_abi = ["ipados-17.7.11-21H461", "ipados-27.0.1-24A446", "macos-27.3-26C5035r"]
 board_dependencies = ["platform state callbacks"]
 verified_devices = []
 dependencies = []
@@ -486,7 +478,7 @@ kind = "driver"
 function = "ath12k Wi-Fi transport with MHI and QRTR"
 scope = "controller"
 repository = "https://github.com/UniXNU/Ath12kWifi.git"
-revision = "28de7b91d7a880682b777e0e3564245a99dbc3f5"
+revision = "61c3fac122ccfdc54c4adc70eae93c545918928c"
 path = "drivers/Ath12kWifi"
 legacy_name = "NativeWifi"
 hardware = ["ath12k PCI devices", "qcc2072, qcn9274, and wcn7850 build inputs"]
@@ -507,7 +499,7 @@ kind = "driver"
 function = "Qualcomm Bluetooth over GENI UART for Apple's native stack"
 scope = "controller"
 repository = "https://github.com/UniXNU/QcaBluetooth.git"
-revision = "effe4ec5c57cd400a5f818b21c9903fef237edbc"
+revision = "a47409377c4f150fa8a92e5c6199a1c9bb376e2b"
 path = "drivers/QcaBluetooth"
 hardware = ["Qualcomm WCN7850 UART controller", "Qualcomm GENI UART"]
 os_abi = ["ipados-27.0.1-24A446", "macos-27.3-26C5035r"]
@@ -527,7 +519,7 @@ kind = "driver"
 function = "Qualcomm DWC3 USB device and host controller for Apple's native stacks"
 scope = "controller"
 repository = "https://github.com/UniXNU/QcomDwc3.git"
-revision = "e4efe95c903a737e0f5955e5b50a8fb4d2a7d718"
+revision = "d4e96f322ed9cbf32845d08db6da24e09bb77ca8"
 path = "drivers/QcomDwc3"
 hardware = ["Qualcomm DWC3 USB controller", "Synopsys eUSB2 PHY and PM8550B repeater", "QMP USB3/DP PHY", "PS5169 retimer"]
 os_abi = ["ipados-27.0.1-24A446"]
