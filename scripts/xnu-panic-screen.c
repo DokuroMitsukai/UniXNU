@@ -237,12 +237,11 @@ __attribute__((noreturn, used, section(".text.b_main"))) void panic_screen_main 
   *(volatile u32 *)PANIC_REQUEST = 1u;
   __asm__ volatile ("dsb sy" ::: "memory");
   {
-    u64 freq, start, now;
-    __asm__ volatile ("mrs %0, cntfrq_el0" : "=r" (freq));
-    __asm__ volatile ("isb; mrs %0, cntpct_el0" : "=r" (start));
+    u64 start, now;
+    __asm__ volatile ("mrs %0, cntpct_el0" : "=r" (start));
     do {
-      __asm__ volatile ("isb; mrs %0, cntpct_el0" : "=r" (now));
-    } while (now - start < freq / 2);
+      __asm__ volatile ("mrs %0, cntpct_el0" : "=r" (now));
+    } while (now - start < 12000000UL);   /* 500 ms at the 24 MHz timebase */
   }
 #endif
   g.base = (u8 *)v->v_baseaddr;
