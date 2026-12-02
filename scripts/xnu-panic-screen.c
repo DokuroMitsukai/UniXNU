@@ -40,6 +40,9 @@ struct ctx {
 #define PANIC_TEXT 0UL
 #endif
 #define PANIC_TEXT_BYTES 2048   /* boot_progress_panic_text: a data abort's message with every register, then the frames */
+#ifndef PANIC_REQUEST
+#define PANIC_REQUEST 0UL
+#endif
 
 __attribute__((noreturn)) static void park (void)
 {
@@ -227,6 +230,21 @@ __attribute__((noreturn, used, section(".text.b_main"))) void panic_screen_main 
   u32 row, col;
 
   __asm__ volatile ("msr daifset, #15");
+#if PANIC_REQUEST
+  /* Tell the display to stop for good before anything is drawn. A copy already in flight can still land over the
+   * text and the last-row marker, so wait for half a second: the presenter starts no new copy once it sees the
+   * request, and the one in flight is bounded by its own copy. */
+  *(volatile u32 *)PANIC_REQUEST = 1u;
+  __asm__ volatile ("dsb sy" ::: "memory");
+  {
+    u64 freq, start, now;
+    __asm__ volatile ("mrs %0, cntfrq_el0" : "=r" (freq));
+    __asm__ volatile ("isb; mrs %0, cntpct_el0" : "=r" (start));
+    do {
+      __asm__ volatile ("isb; mrs %0, cntpct_el0" : "=r" (now));
+    } while (now - start < freq / 2);
+  }
+#endif
   g.base = (u8 *)v->v_baseaddr;
   g.rb   = v->v_rowbytes;
   g.w    = v->v_width;
