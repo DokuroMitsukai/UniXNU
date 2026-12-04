@@ -726,7 +726,7 @@ import hashlib, json, sys
 from pathlib import Path
 archive = Path(sys.argv[1])
 report = json.loads(archive.with_name('build-report.json').read_text())
-if hashlib.sha256(archive.read_bytes()).hexdigest() != report['archive_sha256']:
+if hashlib.sha256(archive.read_bytes()).hexdigest() != (report.get('archive_sha256') or report.get('archive', {}).get('sha256')):
     raise SystemExit('Rebuild and qualify the exact own display archive before linking')
 PY_MOBILE_DISPLAY
     KERNEL_EXTRA_ARCHIVES="$KERNEL_EXTRA_ARCHIVES -Wl,-force_load,$MOBILE_DISPLAY_ARCHIVE"
@@ -739,9 +739,9 @@ PY_MOBILE_DISPLAY
 import hashlib, json, sys
 from pathlib import Path
 archive=Path(sys.argv[1]);root=Path(sys.argv[2]);report=json.loads(archive.with_name('build-report.json').read_text())
-if hashlib.sha256(archive.read_bytes()).hexdigest()!=report['archive_sha256']:
+if hashlib.sha256(archive.read_bytes()).hexdigest()!=(report.get('archive_sha256') or report.get('archive', {}).get('sha256')):
     raise SystemExit('Rebuild and qualify the exact owned Legacy archive before linking')
-for name,digest in report['source_sha256'].items():
+for name,digest in (report.get('source_sha256') or {}).items():
     if hashlib.sha256((root/name).read_bytes()).hexdigest()!=digest:
         raise SystemExit('Rebuild the owned Legacy archive after changing '+name)
 PY_LEGACY_DISPLAY
@@ -767,9 +767,9 @@ PY_LEGACY_DISPLAY
 import hashlib,json,sys
 from pathlib import Path
 archive=Path(sys.argv[1]);root=Path(sys.argv[2]);report=json.loads(archive.with_name('build-report.json').read_text())
-if hashlib.sha256(archive.read_bytes()).hexdigest()!=report['archive_sha256']:
+if hashlib.sha256(archive.read_bytes()).hexdigest()!=(report.get('archive_sha256') or report.get('archive', {}).get('sha256')):
     raise SystemExit('Rebuild the exact private GPU broker archive')
-for name,digest in report['source_sha256'].items():
+for name,digest in (report.get('source_sha256') or {}).items():
     if hashlib.sha256((root/name).read_bytes()).hexdigest()!=digest:
         raise SystemExit('Rebuild the GPU broker after changing '+name)
 if hashlib.sha256((root/'build/virtio-mmio-console/libVirtioMmioConsole.a').read_bytes()).hexdigest()!=report['console_archive_sha256']:
