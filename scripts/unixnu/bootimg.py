@@ -50,7 +50,16 @@ def patch_dtb(dtb, nodes, scratch):
     work = scratch / 'device.dtb'
     work.write_bytes(dtb)
     for node in nodes:
-        run([fdtput, '-c', work, node['path']], capture=True)
+        try:
+            run([fdtput, '-c', work, node['path']], capture=True)
+        except Error:
+            # A firmware device tree may already carry the node (the gta4l
+            # Mu-Silicium tree gained the three touch nodes). Creating it
+            # again fails; accept the existing node and set its properties.
+            try:
+                run([fdtget, '-l', work, node['path']], capture=True)
+            except Error as error:
+                raise Error(f'dtb node {node["path"]} cannot be created: {error}')
         for prop in node.get('props', []):
             values = prop['value'] if isinstance(prop['value'], list) else [prop['value']]
             run([fdtput, '-t', prop.get('type', 's'), work, node['path'], prop['name'], *[str(v) for v in values]], capture=True)
