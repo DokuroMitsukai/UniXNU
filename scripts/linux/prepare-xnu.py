@@ -99,6 +99,17 @@ def rewrite_sources():
         tool.write_text(text)
         info('patched SETUP/kextsymboltool/kextsymboltool.c: lseek() on /dev/null is not a write error')
 
+    # SETUP/replacecontents calls strlcat() but includes only <string.h>. On
+    # glibc the declaration lives in <bsd/string.h> (libbsd, installed by
+    # setup-toolchain.py), and a fresh tree builds the host tool from source.
+    replacecontents = XNU / 'SETUP/replacecontents/replacecontents.c'
+    text = replacecontents.read_text()
+    if 'strlcat(' in text and '#include <bsd/string.h>' not in text:
+        text = text.replace('#include <string.h>',
+                            '#include <string.h>\n#include <bsd/string.h>', 1)
+        replacecontents.write_text(text)
+        info('patched SETUP/replacecontents/replacecontents.c: declare strlcat on glibc')
+
     (FAKEROOT / 'usr/include').mkdir(parents=True, exist_ok=True)
     shutil.copyfile(HERE / 'TargetConditionals.h', FAKEROOT / 'usr/include/TargetConditionals.h')
 
