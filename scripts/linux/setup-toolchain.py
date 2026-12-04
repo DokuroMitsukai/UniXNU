@@ -34,6 +34,7 @@ LIBDISPATCH_REF = 'swift-6.4.0-RELEASE'
 BOOTSTRAP_CMDS_TAG = 'bootstrap_cmds-138'
 IIG_PORT_COMMIT = 'ea6d147d668ca15d490da638012243fcd705f30d'
 LZFSE_COMMIT = 'e634ca58b4821d9f3d560cdc6df5dec02ffc93fd'
+UNIFDEF_COMMIT = '08d12cd3059fe072929ea001ad9833f5487fd355'
 CLT_SHIMS = ('clang', 'clang++', 'cc', 'install', 'gm4')
 USR_BIN_SHIMS = ('xcrun', 'plutil', 'codesign')
 COMMON_PACKAGES = ['git', 'patch', 'flex', 'bison', 'bzip2', 'cpio', 'rsync', 'curl',
@@ -339,6 +340,17 @@ def host_cc(clt, include, host):
     wrapper.chmod(0o755)
 
 
+def unifdef_tool(clt, work):
+    """fanf2/unifdef 2.12; Debian's 2.10 fails on bsd/net/pfvar.h with a bogus premature EOF."""
+    src = work / 'unifdef'
+    git_checkout(src, 'https://github.com/fanf2/unifdef', UNIFDEF_COMMIT)
+    run(['make', '-C', src, '-s'])
+    target = clt / 'bin/unifdef'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src / 'unifdef', target)
+    target.chmod(0o755)
+
+
 def lzfse(prefix, work):
     """Apple's reference LZFSE tool, which decodes the IPSW kernelcache (compression_tool on macOS)."""
     if (prefix / 'bin/lzfse').exists():
@@ -390,9 +402,10 @@ def main(argv=None):
         mig(clt, include, work, host)
         iig(xctoolchain, work, host)
         host_cc(clt, include, host)
+        unifdef_tool(clt, work)
         lzfse(prefix, work)
     for tool in (clt / 'bin/ld', clt / 'bin/libtool', clt / 'libexec/migcom', xctoolchain / 'bin/iig',
-                 clt / 'bin/xnu-host-cc', prefix / 'bin/lzfse'):
+                 clt / 'bin/xnu-host-cc', clt / 'bin/unifdef', prefix / 'bin/lzfse'):
         if not tool.exists():
             sys.exit(f'{tool} missing')
     print(f'toolchain ready in {prefix}')
