@@ -66,6 +66,7 @@
   gEfiSimpleFileSystemProtocolGuid  ## SOMETIMES_CONSUMES
   gEfiSimpleTextInProtocolGuid      ## SOMETIMES_CONSUMES
   gUniXNULoaderProtocolGuid   ## SOMETIMES_CONSUMES
+  gUniXNUExtraBootArgsProtocolGuid ## SOMETIMES_CONSUMES
   gUniXNUMenuPluginProtocolGuid ## SOMETIMES_CONSUMES
 
 [Pcd]

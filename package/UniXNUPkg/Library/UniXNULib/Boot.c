@@ -9,6 +9,7 @@
 
 #include <Guid/Fdt.h>
 #include <Protocol/UniXNULoader.h>
+#include <Protocol/UniXNUExtraBootArgs.h>
 
 STATIC
 EFI_STATUS
@@ -38,6 +39,40 @@ RunAction (
 //
 // Seam for Darwin-style payloads; see Docs/Boundaries.md.
 //
+/* `args` from the configuration plus whatever the board published at run
+ * time (for example the live panel token). The suffix is optional and the
+ * hook is inert when no driver produces it. */
+STATIC
+CONST CHAR16 *
+UniXNUEntryBootArgs (
+  IN UNIXNU_ENTRY  *Entry
+  )
+{
+  UNIXNU_EXTRA_BOOT_ARGS_PROTOCOL  *Extra;
+  CONST CHAR16                     *Suffix;
+  STATIC CHAR16                    Combined[1024];
+
+  if ((Entry->Args == NULL) ||
+      EFI_ERROR (gBS->LocateProtocol (&gUniXNUExtraBootArgsProtocolGuid,
+      NULL, (VOID **)&Extra)) || (Extra == NULL) || (Extra->Get == NULL)) {
+    return Entry->Args;
+  }
+  Suffix = Extra->Get ();
+  if ((Suffix == NULL) || (*Suffix == 0)) {
+    return Entry->Args;
+  }
+  if (StrLen (Entry->Args) + StrLen (Suffix) + 2 >= ARRAY_SIZE (Combined)) {
+    return Entry->Args;
+  }
+  StrCpyS (Combined, ARRAY_SIZE (Combined), Entry->Args);
+  if ((StrLen (Combined) != 0) &&
+      (Combined[StrLen (Combined) - 1] != L' ')) {
+    StrCatS (Combined, ARRAY_SIZE (Combined), L" ");
+  }
+  StrCatS (Combined, ARRAY_SIZE (Combined), Suffix);
+  return Combined;
+}
+
 STATIC
 EFI_STATUS
 RunXnu (
@@ -82,7 +117,7 @@ RunXnu (
   ZeroMem (&Request, sizeof (Request));
   Request.Volume         = Entry->Volume;
   Request.KernelPath     = Entry->Path;
-  Request.BootArgs       = Entry->Args;
+  Request.BootArgs       = UniXNUEntryBootArgs (Entry);
   Request.DeviceTree     = Fdt;
   Request.DeviceTreeSize = FdtSize;
   Request.Ramdisk        = Ramdisk;
