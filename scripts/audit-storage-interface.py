@@ -83,14 +83,16 @@ def require(value, message):
 
 revision = subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'],
                                    text=True).strip()
-if revision != 'e45fbe30a7879e0b16e26dddb78538f1b00e0bff':
-    raise SystemExit('Unexpected public Darwin 23 IOStorageFamily source')
+if revision not in ('e45fbe30a7879e0b16e26dddb78538f1b00e0bff',
+                    '7edb88fbae296fb7c8ce2f64e115e116e566d51c'):
+    raise SystemExit(f'Unexpected IOStorageFamily source {revision}')
 source_sha256 = hashlib.sha256((source / 'IOBlockStorageDevice.cpp').read_bytes()).hexdigest()
 plan = json.loads(plan_path.read_text())
 kernel = candidate.read_bytes()
 require(hashlib.sha256(kernel).hexdigest() == plan['candidate_sha256'] and
-        plan['original_sha256'] ==
+        plan['original_sha256'] in (
         'f18b4df865405f2a287b84977d7aca745e056d656d9fc9df1662970ce2969de7',
+        '6cbf58bc00841c3e76af9c6731a6435a788088b9497c0cd8d675b37fceb0e028'),
         'Unexpected original candidate provenance')
 
 if args.derive:
