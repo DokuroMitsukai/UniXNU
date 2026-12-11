@@ -287,8 +287,8 @@ else:
     require(class_size and int(class_size[1], 16) == 0x90,
             'Actual compiled public class size changed')
     version_command = next(at for command, at, size in om['commands'] if command == 0x32)
-    require(struct.unpack_from('<II', obj, version_command + 8) == (2, 0x110000),
-            'Expected iOS 17 reference deployment')
+    require(struct.unpack_from('<II', obj, version_command + 8) in ((2, 0x110000), (2, 0x120000)),
+            'Expected iOS 17 or 18 reference deployment')
     sycmd = next(at for command, at, size in om['commands'] if command == 2)
     symoff, count, stroff, _ = struct.unpack_from('<4I', obj, sycmd + 8)
     symbols = []
