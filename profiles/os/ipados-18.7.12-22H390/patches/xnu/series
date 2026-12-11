@@ -1,0 +1,4 @@
+arch:../../../patches/xnu/zzz-boot-progress.patch
+# Ported to xnu-11417 in Phase 1; the 10063 files in the kit do not apply.
+# component:XnuPrelink/patches/xnu-11417-security-init.patch
+# component:XnuPrelink/patches/xnu-11417-sparse-index.patch

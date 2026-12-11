@@ -1,0 +1,68 @@
+# iPadOS 18.7.12 (22H390) on iPad7,11 (j171ap), built for the gta4l port.
+#
+# Phase 1 draft (2026-12-11). The IPSW, kernelcache, disk-image and volume pins
+# below are measured from the public restore image; everything else still needs
+# the 22H390 qualifications listed at the end of this header.
+#
+# Measured:
+#   IPSW SHA-256 84e7149b6a6ee0762df4629697d2345fe94b12c6e59490ceaf88673544f35f51
+#   OS raw 6,845,104,128 B, Cryptex1,SystemOS raw 3,963,617,280 B
+#   SHNGROOT image_bytes 10,809,769,984 B (1 MiB header + both windows)
+#   kernelcache.release.ipad7c -> 48,562,176 B arm64 Mach-O
+#   Darwin 24.6.0, root:xnu-11417.140.69.706.66~1/RELEASE_ARM64_T8010
+#   IOHIDFamily 2115.140.4.703.2
+#
+# Open before this profile can build or boot:
+#   kernel.prelink early_security_init and roots (22H390 kernelcache)
+#   payload text_fixups and trust caches (22H390 dyld cache / trust caches)
+#   adt product values (22H390 DeviceTree.j171ap.im4p)
+#   abi archive pins (IOGPUFamily, IOHIDFamily 2115.140.4.703.2,
+#   IOMobileGraphicsFamily)
+#   patches/xnu/series: the XnuPrelink 11417 security-init and sparse-index
+#   patches, plus the arm64/board series ported onto xnu-11417
+
+["os"]
+"name" = "ipados-18.7.12-22H390"
+"darwin" = "24.6.0"
+"xnu_version" = "11417.140.69.706.66"
+"xnu_revision" = "43a90889846e00bfb5cf1d255cdc0a701a1e05a4"   # tag xnu-11417.140.69
+"driverkit_tag" = "xnu-11417.140.69"
+"trustcache_tag" = "xnu-8796.101.5"
+"ios_version" = "18.0"
+"abi" = []
+
+
+["ipsw"]
+"url" = "https://updates.cdn-apple.com/2026WinterFCS/97c69315-c496-45a3-9112-dca545d5188f/iPad_10.2_18.7.12_22H390_Restore.ipsw"
+"product" = "iPad7,11"
+"version" = "18.7.12"
+"build" = "22H390"
+"device_class" = "j171ap"
+"chip_id" = 32784
+"board_id" = 28
+"fetch" = ["KernelCache", "DeviceTree", "StaticTrustCache", "Cryptex1,SystemTrustCache"]
+
+["ipsw"."sha256"]
+"094-32804-046.dmg.aea" = "9518b308b3e5ba5d369051dd138b1472b72f159fd8b4d16a9ee590c6eab4f51c"
+"094-33089-046.dmg.aea" = "5529c02b61769e92dde38b38f4af8ade2a768aacff3487f994696a5d88dfd133"
+
+
+["kernel"]
+
+["kernel"."prelink"]
+"tool" = "kits/XnuPrelink/emit_prelink.py"
+"kernel" = "build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837.unstripped.noctf"
+"kernelcache_sha256" = "6cbf58bc00841c3e76af9c6731a6435a788088b9497c0cd8d675b37fceb0e028"
+"slide" = "-0x1000000"
+
+
+[userdata]
+# Disk images of this OS, in window order; the device sets the partition geometry.
+windows = [{ name = "OS", component = "OS" }, { name = "SystemOS", component = "Cryptex1,SystemOS", optional = true }]
+
+[root]
+# APFS volume UUIDs and the raw disk images the root policy signs.
+os_volume_uuid = "C14D385C-1CEA-4BB7-A6CB-67A37F310C92"
+systemos_volume_uuid = "55F02AD5-9B13-4A7D-A9F0-0E2A4F898E2E"
+os_image_sha256 = "8b8ec97e80acdfb3693c44e871a40c86f10e183817ea1bb1feb99ec72d04e163"
+systemos_image_sha256 = "36113cba9ca9d169d269ef69cd1f0fde6e7a76e8738ce5ff451fe2c022aaddc8"
