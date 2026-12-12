@@ -283,6 +283,10 @@ def build(ctx, kernel=None):
             if spec.get('entry_probe_reset_before'):
                 # At the call site, without making the call (and without the delay).
                 probe.append('--reset-before')
+        if spec.get('entry_probe_panic_cave'):
+            # The entry padding after the probe caves is smaller than the panic
+            # screen on some kernels; the board names a larger verified cave.
+            probe += ['--panic-cave', str(spec['entry_probe_panic_cave'])]
         script = ctx.tree / spec.get('entry_probe_script', 'scripts/patch-xnu-entry-probe.py')
         run(['python3', script, payloads / 'kernel.macho', *screen, *stage2, *probe],
             cwd=ctx.tree, env=dict(os.environ, UNIXNU_UEFI=str(ctx.uefi or '')), log_file=ctx.logs / 'payload-patch.log')
